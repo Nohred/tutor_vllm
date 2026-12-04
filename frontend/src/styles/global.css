@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@theme {
+  --color-paper: #f7fafd; --color-sheet: #ffffff; --color-grid: #dde8f2;
+  --color-ink: #16264c; --color-pen: #2347c5; --color-margin: #d8435a; --color-marker: #ffe45c;
+  --color-soft: #50608a;
+  --font-sans: "Atkinson Hyperlegible", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+}
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+.sheet {
+  background-color: var(--color-sheet);
+  background-image: linear-gradient(var(--color-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px; background-attachment: local;
+}
+.entry { border-left: 2px solid var(--color-margin); padding-left: 20px; background: rgb(255 255 255 / .88); }
+mark { background: linear-gradient(transparent 12%, var(--color-marker) 12%, var(--color-marker) 88%, transparent 88%); color: inherit; padding: 0 3px; }
+.field { width: 100%; border: 1px solid #a9b9d3; border-radius: 4px; background: #fff; padding: 6px 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

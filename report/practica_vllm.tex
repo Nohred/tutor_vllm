@@ -1,0 +1,482 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,fit}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+
+\definecolor{navy}{RGB}{11,37,69}
+\definecolor{cellblue}{RGB}{19,64,116}
+\definecolor{amber}{RGB}{250,176,5}
+\definecolor{softgray}{RGB}{245,246,248}
+\graphicspath{{figs_vllm/}}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\newcommand{\fecha}{4 de diciembre de 2026}
+\urlstyle{tt}
+\newcommand{\ruta}[1]{{\small\path{#1}}}
+\emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+\renewcommand{\arraystretch}{1.15}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  rulecolor=\color{gray!60},
+  backgroundcolor=\color{softgray},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  commentstyle=\color{gray!80!black}\itshape,
+  keywordstyle=\color{navy}\bfseries,
+  showstringspaces=false,
+  tabsize=4
+}
+\lstset{style=codigo}
+\renewcommand{\lstlistingname}{C\'odigo}
+
+\title{Tutor de estudio local con vLLM:\\
+       agente, interfaz web y fine-tuning}
+\author{Juan Ulises Calder\'on Huerta}
+\date{\fecha}
+
+\begin{document}
+\selectlanguage{spanish}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.south west) rectangle (current page.north east);
+  \begin{scope}
+    \clip (current page.south west) rectangle (current page.north east);
+    \foreach \i in {0,...,9}{
+      \foreach \j in {0,...,14}{
+        \pgfmathsetmacro{\x}{\i*2.1}
+        \pgfmathsetmacro{\y}{\j*2.1}
+        \fill[cellblue,opacity=0.55]
+          ($(current page.south west)+(\x+0.06,\y+0.06)$) rectangle
+          ($(current page.south west)+(\x+2.04,\y+2.04)$);
+        \draw[white,opacity=0.10,line width=0.4pt]
+          ($(current page.south west)+(\x+0.7,\y+0.06)$) --
+          ($(current page.south west)+(\x+0.7,\y+2.04)$);
+        \draw[white,opacity=0.10,line width=0.4pt]
+          ($(current page.south west)+(\x+1.4,\y+0.06)$) --
+          ($(current page.south west)+(\x+1.4,\y+2.04)$);
+      }
+    }
+  \end{scope}
+  \fill[navy,opacity=0.92]
+    ($(current page.north west)+(0,-4.6cm)$) rectangle (current page.north east);
+  \fill[amber]
+    ($(current page.north west)+(0,-4.6cm)$) rectangle
+    ($(current page.north east)+(0,-4.75cm)$);
+  \node[anchor=north west,text=white,align=left,text width=12cm,font=\sffamily]
+    at ($(current page.north west)+(2.2cm,-1.7cm)$)
+    {{\large\bfseries\textls*[150]{UNIVERSIDAD DE GUANAJUATO}}\\[3pt]
+     {\normalsize Deep Learning}};
+  \node[anchor=west,text=white,align=left,text width=15.5cm,font=\sffamily]
+    at ($(current page.west)+(2.2cm,3.3cm)$)
+    {{\fontsize{31}{36}\selectfont\bfseries Tutor de estudio\\
+      con vLLM}\\[14pt]
+     {\Large Agente con herramientas, RAG\\
+      y fine-tuning con QLoRA}};
+  \fill[amber] ($(current page.west)+(2.2cm,0.2cm)$) rectangle ++(3.2cm,0.12cm);
+  \node[anchor=north west,text=white!85!navy,align=left,text width=13.5cm,font=\sffamily\small]
+    at ($(current page.west)+(2.2cm,-0.2cm)$)
+    {Servicio local de un modelo de lenguaje en una GPU de 8 GB,
+     interfaz en Astro y React, y adaptaci\'on de estilo con LoRA.};
+  \fill[white]
+    (current page.south west) rectangle ($(current page.south east)+(0,6.6cm)$);
+  \fill[amber]
+    ($(current page.south west)+(0,6.6cm)$) rectangle
+    ($(current page.south east)+(0,6.72cm)$);
+  \node[anchor=north west,text=navy,align=left,text width=11cm,font=\sffamily]
+    at ($(current page.south west)+(2.2cm,5.7cm)$)
+    {{\small\color{gray}\textsc{Autor}}\\[2pt]
+     {\Large\bfseries Juan Ulises Calder\'on Huerta}\\[10pt]
+     {\small\color{gray}\textsc{Instituci\'on}}\\[2pt]
+     {\large Universidad de Guanajuato}};
+  \node[anchor=south east,text=navy,align=right,font=\sffamily]
+    at ($(current page.south east)+(-2.2cm,1.6cm)$)
+    {{\small\color{gray}\textsc{Fecha}}\\[2pt] {\large \fecha}};
+  \node[anchor=south west,text=navy,font=\sffamily\small,align=left]
+    at ($(current page.south west)+(2.2cm,1.6cm)$)
+    {Reporte t\'ecnico de pr\'actica\\de Deep Learning};
+\end{tikzpicture}
+\end{titlepage}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+
+\section{Resumen}
+
+Este reporte presenta un tutor de estudio que se ejecuta por completo en una
+computadora personal. Un modelo de lenguaje servido con vLLM responde preguntas
+sobre apuntes en PDF, cita la página consultada, crea quizzes y reporta el
+progreso por tema. La interfaz está hecha con Astro y React, y un backend en
+FastAPI implementa el agente. No se usan Streamlit ni Ollama.
+
+El modelo principal, Qwen2.5-3B-Instruct-AWQ, genera unos 104 tokens por segundo
+y ocupa 5.7 GB de VRAM en una RTX 2070 de 8 GB. Como extensión se ajustó
+Qwen2.5-1.5B con QLoRA para adoptar un estilo socrático. El adaptador cumplió el
+formato en 30 de 30 preguntas, contra 21 de 30 del modelo base con instrucciones,
+pero varias de sus pistas son incorrectas: aprendió la forma y no el contenido.
+
+\section{Introducción y objetivos}
+
+Servir un modelo de lenguaje de forma local permite controlar los datos, los
+parámetros de generación y el contexto, pero obliga a ajustarse a la memoria
+disponible. Además, un modelo pequeño no se comporta como agente confiable solo
+por recibir herramientas. Esta práctica estudia ambos problemas con un caso sencillo.
+
+Los objetivos son:
+\begin{itemize}
+  \item Levantar un modelo en vLLM dentro de 8 GB de VRAM.
+  \item Construir un agente con herramientas y una interfaz web propia.
+  \item Incorporar system prompt, manejo de contexto y recuperación de documentos (RAG).
+  \item Realizar un fine-tuning y compararlo con el modelo base.
+  \item Medir el comportamiento y documentar las fallas encontradas.
+\end{itemize}
+
+\section{Equipo y servicio del modelo}
+
+\subsection{Restricciones del equipo}
+
+La RTX 2070 Max-Q tiene arquitectura Turing, sin soporte de bfloat16, por lo que
+todo el sistema usa float16. El proyecto está en un disco NTFS que no permite
+ejecutar binarios; los entornos, los modelos y la base de datos se guardan en ext4.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l l}
+\toprule
+\textbf{Elemento} & \textbf{Configuración} \\
+\midrule
+GPU & NVIDIA RTX 2070 Max-Q, 8 GB \\
+Memoria RAM & 16 GB \\
+Servidor & vLLM 0.34.0 en Docker \\
+Modelo principal & Qwen2.5-3B-Instruct-AWQ (4 bits) \\
+Precisión & float16 \\
+Contexto máximo & 8192 tokens \\
+Secuencias simultáneas & 2 \\
+Licencia del modelo & Qwen Research (no comercial) \\
+\bottomrule
+\end{tabular}
+\caption{Equipo y configuración del servicio.}
+\label{tab:equipo}
+\end{table}
+
+\subsection{Configuración de vLLM}
+
+\begin{lstlisting}[caption={Argumentos del servicio principal en compose.yaml.}]
+--model Qwen/Qwen2.5-3B-Instruct-AWQ --served-model-name tutor
+--dtype float16 --max-model-len 8192 --max-num-seqs 2
+--gpu-memory-utilization 0.80
+--enable-auto-tool-choice --tool-call-parser hermes
+\end{lstlisting}
+
+vLLM expone una API compatible con la de OpenAI. El puerto solo escucha en
+127.0.0.1 y el navegador nunca se comunica directamente con el modelo.
+
+\section{Arquitectura de la aplicación}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.9cm and 2.0cm,
+  blk/.style={draw=navy,rounded corners=3pt,minimum height=1.2cm,
+    minimum width=2.9cm,align=center,font=\footnotesize,fill=blue!6,line width=0.8pt},
+  mon/.style={blk,fill=amber!30},
+  arr/.style={{Latex[length=2mm]}-{Latex[length=2mm]},thick,navy}]
+  \node[blk] (gui) {Astro + React\\:4321};
+  \node[blk,right=of gui] (api) {FastAPI y agente\\:8080};
+  \node[blk,right=of api] (vllm) {vLLM (GPU)\\:8000};
+  \node[mon,below=of api] (db) {SQLite};
+  \node[mon,below=of vllm] (emb) {Embeddings E5\\(CPU)};
+  \draw[arr] (gui) -- node[above,font=\scriptsize]{HTTP / SSE} (api);
+  \draw[arr] (api) -- node[above,font=\scriptsize]{API OpenAI} (vllm);
+  \draw[arr] (api) -- (db);
+  \draw[arr] (api) -- (emb);
+\end{tikzpicture}}
+\caption{Arquitectura del tutor de estudio.}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Agente y herramientas}
+
+El bucle del agente está en \ruta{backend/app/agent.py} y se escribió sin
+frameworks: llama al modelo, ejecuta las herramientas solicitadas, devuelve los
+resultados y repite hasta cinco pasos. Los argumentos se validan con Pydantic y
+los errores se devuelven al modelo.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l p{9.6cm}}
+\toprule
+\textbf{Herramienta} & \textbf{Función} \\
+\midrule
+\texttt{buscar\_apuntes} & Recupera fragmentos con documento y página. \\
+\texttt{crear\_quiz} & Genera opción múltiple con un esquema JSON obligatorio. \\
+\texttt{ver\_progreso} & Consulta los aciertos por tema. \\
+\texttt{calcular} & Evalúa aritmética con una lista de operaciones permitidas, sin \texttt{eval}. \\
+\bottomrule
+\end{tabular}
+\caption{Herramientas disponibles para el agente.}
+\label{tab:herramientas}
+\end{table}
+
+La calificación del quiz es código determinista. Solo cuenta el primer intento.
+
+\subsection{Recuperación de apuntes}
+
+Cada página del PDF se divide en trozos de 200 palabras con traslape de 40. Los
+embeddings se calculan con multilingual-e5-small en CPU y quedan normalizados,
+de modo que la similitud coseno es un producto punto:
+\[
+s(q,d)=\mathbf{e}_q^{\top}\mathbf{e}_d,\qquad
+\lVert\mathbf{e}_q\rVert=\lVert\mathbf{e}_d\rVert=1.
+\]
+Se conservan hasta cuatro trozos con $s\geq 0.82$ o con una palabra significativa
+en común. El umbral se calibró con el PDF de ejemplo: ``fotosíntesis'', un
+tema ajeno, obtuvo 0.803, y ``¿qué es backpropagation?'' obtuvo 0.899.
+
+\subsection{System prompt y contexto}
+
+El system prompt pide consultar los apuntes, citar, reconocer cuando falta
+información y tratar el texto recuperado como datos y no como instrucciones. La
+persona puede editarlo en la interfaz. Del límite de 8192 tokens se reservan la
+respuesta, las herramientas y un margen; con una estimación previa de tokens, los
+turnos viejos se resumen y, si aún no cabe, se descartan los más antiguos.
+
+\subsection{Interfaz}
+
+La interfaz muestra la respuesta en streaming, las llamadas a herramientas, las
+citas resaltadas, el uso de contexto y los parámetros de generación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{chat.png}
+\caption{Respuesta con búsqueda en los apuntes y cita de página.}
+\label{fig:chat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{quiz.png}
+\caption{Quiz calificado en la interfaz. Se eligió siempre la primera opción para probar la calificación.}
+\label{fig:quiz}
+\end{figure}
+
+\section{Evaluación del sistema}
+
+\subsection{Fallas encontradas y correcciones}
+
+La primera versión con el modelo real presentó fallas que las pruebas con un
+modelo simulado no podían revelar.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{6.4cm} p{8.2cm}}
+\toprule
+\textbf{Falla observada} & \textbf{Corrección} \\
+\midrule
+Anunciaba que buscaría sin llamar a la herramienta (6 de 7 intentos). & El backend fuerza la primera herramienta cuando la intención es clara. \\
+Atribuyó a los apuntes contenido sobre fotosíntesis. & Umbral de relevancia y aviso explícito de que no hay información. \\
+Respondía sin citar. & Si falta la cita, el backend agrega las fuentes consultadas. \\
+Repetía el quiz en el chat. & El turno termina al crear el quiz. \\
+\bottomrule
+\end{tabular}
+\caption{Fallas del agente y solución aplicada.}
+\label{tab:fallas}
+\end{table}
+
+\subsection{Resultados}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l l}
+\toprule
+\textbf{Medición} & \textbf{Resultado} \\
+\midrule
+Velocidad de generación (3 corridas) & 103.6 a 104.9 tokens/s \\
+Tiempo al primer token & 0.06 a 0.10 s \\
+VRAM en uso & 5713 MiB de 8192 MiB \\
+Dos peticiones en paralelo & 80 y 82 tokens/s \\
+22 turnos seguidos & Sin errores de contexto \\
+Cita de la página correcta & 6/6 \\
+Creación de quiz & 6/6 \\
+Consulta de progreso & 6/6 \\
+Tema ajeno a los apuntes & 6/6 sin inventar \\
+Cálculo aritmético & 6/6 \\
+Pruebas automáticas del backend & 27 aprobadas \\
+\bottomrule
+\end{tabular}
+\caption{Mediciones con la versión final.}
+\label{tab:resultados}
+\end{table}
+
+Las pruebas 6/6 repiten una misma pregunta, por lo que muestran estabilidad y no
+cobertura general. La cita cuenta aunque la haya agregado el backend.
+
+\section{Fine-tuning con QLoRA}
+
+\subsection{Datos}
+
+El objetivo fue enseñar un estilo: responder con pista, pregunta y siguiente paso
+sin dar la solución. Se intentó generar los ejemplos con el modelo 3B, pero solo
+4 de 350 solicitudes produjeron una respuesta con el formato exacto y algunas
+eran erróneas. En su lugar se usaron 70 respuestas redactadas con Claude y
+aprobadas por el autor, sobre 35 temas, combinadas con cuatro formas de preguntar.
+Cuatro temas completos se reservaron para validación: 248 filas de entrenamiento
+(62 respuestas únicas) y 32 de validación (8 respuestas únicas).
+
+\subsection{Entrenamiento}
+
+LoRA congela la matriz $W$ y aprende una corrección de rango bajo:
+\[
+W'=W+\frac{\alpha}{r}BA,\qquad r=16,\quad \alpha=32.
+\]
+Se usó Qwen2.5-1.5B-Instruct cuantizado a 4 bits (NF4), lote de 1 con acumulación
+de 8, tasa de aprendizaje de $2\times10^{-4}$ y tres épocas. El entrenamiento
+tardó 314 s, con un pico de 1.28 GB asignados por PyTorch. Un primer intento falló
+porque TRL convirtió el adaptador a bfloat16; se corrigió pasando los pesos
+entrenables a float32.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=6cm,xlabel={Época},ylabel={Pérdida},
+  xmin=0,xmax=3.1,ymin=0.8,ymax=3.6,grid=major,grid style={gray!25},legend pos=north east,legend cell align=left]
+\addplot[navy,thick,mark=*,mark size=1.2pt] coordinates {(0.161,3.399)(0.323,2.744)(0.484,2.109)(0.645,1.754)(0.807,1.626)(0.968,1.578)(1.129,1.417)(1.29,1.31)(1.452,1.295)(1.613,1.205)(1.774,1.167)(1.935,1.124)(2.097,1.054)(2.258,0.997)(2.419,0.967)(2.581,0.971)(2.742,0.931)(2.903,0.918)};
+\addlegendentry{Entrenamiento}
+\addplot[orange!85!black,thick,dashed,mark=square*] coordinates {(1,1.531)(2,1.372)(3,1.411)};
+\addlegendentry{Validación}
+\end{axis}
+\end{tikzpicture}
+\caption{Pérdida durante el fine-tuning. La validación sube en la tercera época.}
+\label{fig:perdida}
+\end{figure}
+
+La pérdida de validación pasó de 1.531 a 1.372 y después a 1.411, señal de un
+sobreajuste leve. El adaptador evaluado corresponde a la época 3, aunque la 2 tuvo
+menor pérdida.
+
+\subsection{Comparación}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c}
+\toprule
+\textbf{Modelo} & \textbf{Formato exacto} \\
+\midrule
+Base 1.5B & 0/30 \\
+Base 1.5B con el formato en el prompt & 21/30 \\
+LoRA, sin indicar el formato & 30/30 \\
+\bottomrule
+\end{tabular}
+\caption{Cumplimiento del formato en temas reservados.}
+\label{tab:lora}
+\end{table}
+
+La comparación relevante es 21 contra 30, porque a la base sola nunca se le pidió
+ese formato. La prueba es estricta: una línea en blanco adicional cuenta como
+fallo. Además, mide formato y no exactitud.
+
+El contenido del adaptador es poco confiable. Afirmó, por ejemplo, que el pooling
+reduce la dimensión ``sin perder información'' y, para la capital de Francia, que
+``está en el centro del país''. También aplica el estilo fuera del dominio. Con 62
+respuestas únicas aprendió la forma; para el conocimiento conviene el modelo 3B con RAG.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{lora.png}
+\caption{Respuesta del adaptador LoRA en la interfaz, sin herramientas.}
+\label{fig:lora}
+\end{figure}
+
+Base y LoRA conversan sin herramientas, ya que el adaptador no las vio al
+entrenar y con ellas perdía el estilo. El modelo 3B y el 1.5B se sirven en perfiles
+separados porque no caben juntos en la GPU.
+
+\section{Reproducibilidad}
+
+El archivo \ruta{README.md} detalla la instalación. Los comandos principales son:
+
+\begin{lstlisting}[language=bash,caption={Comandos principales del proyecto.}]
+# Aplicacion principal
+docker compose --profile main up -d
+python3 scripts/smoke_vllm.py
+bash scripts/backend.sh               # otra terminal
+cd frontend && npm run dev            # otra terminal
+
+# Pruebas
+cd backend && ~/.venvs/tutor/bin/python -m pytest
+
+# Fine-tuning (entorno conda tutor-ft)
+docker compose --profile main down
+python finetune/build_dataset.py
+python finetune/train.py
+docker compose --profile lora up -d
+python finetune/evaluate.py
+\end{lstlisting}
+
+\section{Limitaciones y trabajo futuro}
+
+\begin{itemize}
+  \item El umbral de relevancia se calibró con un solo PDF de tres páginas; debe revisarse con apuntes reales.
+  \item El primer paso del agente depende de reglas, así que una forma inesperada de pedir algo puede no activarlas.
+  \item Los quizzes pueden ser ambiguos: en la Figura~\ref{fig:quiz}, ``después de calcular la pérdida'' también es defendible y se marcó como incorrecta.
+  \item No hay OCR, y la estimación de tokens es aproximada.
+  \item El fine-tuning usa pocos datos, una semilla y cuatro temas de validación, y no mide exactitud. Convendría ampliar los datos, guardar la mejor época y evaluar contenido.
+\end{itemize}
+
+\section{Uso de herramientas de IA}
+
+El código, las pruebas, los ejemplos de entrenamiento y la redacción de este
+reporte se desarrollaron con asistencia de Claude Code. El autor definió el caso de
+uso, aprobó el plan y los datos, y autorizó el entrenamiento. Las mediciones
+provienen de ejecuciones reales en el equipo descrito.
+
+\section{Conclusiones}
+
+Se construyó una aplicación completa con un modelo servido por vLLM en una GPU de
+8 GB, con interfaz propia, herramientas, RAG, manejo de contexto y fine-tuning. La
+velocidad obtenida es suficiente para una conversación fluida.
+
+La parte más difícil no fue servir el modelo, sino volver confiable al agente: con
+un modelo de 3B fue necesario garantizar en código la selección inicial de
+herramientas, la relevancia y las citas. El fine-tuning mostró la diferencia entre
+forma y conocimiento: el adaptador fijó el estilo de manera consistente, pero no
+mejoró la exactitud de forma comprobable.
+
+\end{document}

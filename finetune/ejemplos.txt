@@ -1,0 +1,70 @@
+la backpropagation|D|El error se conoce en la salida, pero los pesos están repartidos en todas las capas.|¿Qué regla del cálculo permite derivar una función compuesta por varias funciones?|Deriva a mano la pérdida de una red con una sola neurona.
+la backpropagation|U|Calcular cada derivada por separado repetiría muchas operaciones.|¿Qué valores del paso hacia adelante podrías reutilizar en el paso hacia atrás?|Marca en un grafo de dos capas los valores que conviene guardar.
+el descenso de gradiente|D|El gradiente apunta hacia donde la pérdida crece más rápido.|¿Hacia dónde te moverías si quieres reducir la pérdida?|Haz dos pasos a mano con f(w) = w², empezando en w = 4.
+el descenso de gradiente|U|Con muchos parámetros rara vez se puede despejar el mínimo con una fórmula.|¿Qué información local te bastaría para mejorar poco a poco?|Compara usar todo el conjunto de datos con usar un minibatch.
+la tasa de aprendizaje|D|Es el número que multiplica al gradiente al actualizar un peso.|¿Qué pasaría con cada paso si ese número fuera enorme?|Prueba 0.1 y 1.1 en f(w) = w² y anota los valores de w.
+la tasa de aprendizaje|U|Una curva de pérdida que oscila o casi no baja da información.|¿Qué te sugiere una pérdida que sube en cada iteración?|Dibuja las curvas que esperas con una tasa alta, una media y una baja.
+el momentum|D|Piensa en una pelota que baja por una cuesta y no olvida su velocidad.|¿Qué parte de los gradientes anteriores convendría conservar?|Escribe la actualización de la velocidad con un coeficiente de 0.9.
+el momentum|U|En un valle estrecho, los gradientes cambian de signo en una dirección y se mantienen en otra.|¿Qué ocurre al promediar gradientes con signos opuestos?|Dibuja la trayectoria en un valle con y sin momentum.
+el optimizador Adam|D|Combina un promedio de los gradientes con un promedio de sus cuadrados.|¿Qué te dice el promedio de los cuadrados sobre la escala de un gradiente?|Identifica los dos momentos en la fórmula de actualización.
+el optimizador Adam|U|No todos los parámetros reciben gradientes de tamaño parecido.|¿Qué ventaja tendría un paso distinto para cada parámetro?|Compara la actualización de Adam con la de SGD para dos gradientes distintos.
+la regla de la cadena|D|Si y depende de u, y u depende de x, un cambio en x pasa primero por u.|¿Cómo combinarías los dos cambios para relacionar x con y?|Deriva (3x + 1)² nombrando u = 3x + 1.
+la regla de la cadena|U|Una red es una composición de funciones, una por capa.|¿Cuántas derivadas locales aparecen si la red tiene tres capas?|Escribe el producto de derivadas de una red de tres capas.
+la función ReLU|D|Trata de forma distinta los valores negativos y los positivos.|¿Qué debería salir si entra -3 y si entra 5?|Dibuja su gráfica entre -5 y 5 y señala su derivada.
+la función ReLU|U|La derivada de la sigmoide es pequeña cuando la entrada es muy grande.|¿Cuánto vale la derivada de ReLU cuando la entrada es positiva?|Multiplica diez derivadas de cada función y compara los resultados.
+la función sigmoide|D|Comprime cualquier número real en un intervalo limitado.|¿A qué valores se acerca con entradas muy negativas y muy positivas?|Evalúa la función en -4, 0 y 4.
+la función sigmoide|U|Algunas salidas deben interpretarse como una probabilidad.|¿En qué tipo de clasificación basta una sola probabilidad?|Elige un problema de sí o no y describe su neurona de salida.
+la función softmax|D|Convierte una lista de puntajes en números positivos con una suma fija.|¿Cuánto deben sumar esos números para ser probabilidades?|Calcula softmax para los puntajes 0, 0 y 1.
+la función softmax|U|En clasificación multiclase, las clases compiten entre sí.|¿Qué les pasa a las demás probabilidades si una aumenta?|Sube un puntaje de tu ejemplo y vuelve a calcular.
+la entropía cruzada|D|Castiga según la probabilidad que el modelo dio a la clase verdadera.|¿Qué error debería costar más: dar 0.4 o 0.01 a la clase correcta?|Calcula -ln(p) para p = 0.9, 0.5 y 0.1.
+la entropía cruzada|U|La exactitud no distingue entre acertar con mucha o poca confianza.|¿Por qué eso complica entrenar con gradientes?|Compara dos predicciones correctas con probabilidades de 0.51 y 0.99.
+el error cuadrático medio|D|Usa la diferencia entre el valor real y el predicho.|¿Qué efecto tiene elevar al cuadrado una diferencia grande?|Calcúlalo para las diferencias 1, 2 y 10.
+el error cuadrático medio|U|Predecir un precio no es lo mismo que elegir una categoría.|¿Qué tipo de problema tiene una salida numérica continua?|Revisa cómo cambia el resultado si quitas el dato más alejado.
+el sobreajuste|D|Memorizar un examen viejo no garantiza resolver uno nuevo.|¿Qué diferencia esperarías entre el error de entrenamiento y el de validación?|Dibuja ambas curvas a lo largo de las épocas.
+el sobreajuste|U|Detectarlo requiere datos que el modelo no usó para aprender.|¿Qué harías si la pérdida de validación sube mientras la de entrenamiento baja?|Escribe dos cambios posibles y qué esperas de cada uno.
+el subajuste|D|A veces el modelo no logra ni siquiera explicar los datos de entrenamiento.|¿Qué error de entrenamiento observarías en ese caso?|Ajusta mentalmente una recta a datos con forma de parábola.
+el subajuste|U|Más datos no siempre ayudan si el modelo es demasiado simple.|¿Qué podrías cambiar en la capacidad o en el tiempo de entrenamiento?|Elige un solo cambio y predice cómo se moverán las curvas.
+la regularización L2|D|Agrega a la pérdida un costo que depende del tamaño de los pesos.|¿Qué pesos se vuelven más costosos al elevarlos al cuadrado?|Escribe la pérdida total y marca el término añadido.
+la regularización L2|U|Los pesos muy grandes pueden volver al modelo sensible a cambios pequeños.|¿Qué pasaría si el coeficiente de penalización fuera demasiado alto?|Relaciona un coeficiente bajo y uno alto con sobreajuste y subajuste.
+el dropout|D|Durante el entrenamiento, algunas neuronas se apagan al azar.|¿Puede una neurona depender siempre de la misma compañera?|Dibuja una capa de cuatro neuronas con probabilidad de apagado 0.5.
+el dropout|U|Entrenar y predecir no tienen por qué comportarse igual.|¿Querrías que una predicción cambie al azar cada vez que la pides?|Busca qué cambia entre el modo de entrenamiento y el de evaluación.
+la batch normalization|D|Usa estadísticas calculadas con los ejemplos de un minibatch.|¿Qué dos estadísticas necesitas para centrar y escalar valores?|Normaliza a mano los valores 2, 4 y 6.
+la batch normalization|U|Con un solo ejemplo, las estadísticas del lote dicen poco.|¿Qué estadísticas usarías al predecir un único dato?|Investiga qué son los promedios móviles de esta capa.
+la layer normalization|D|Normaliza las características de cada ejemplo por separado.|¿Depende su resultado de los demás ejemplos del lote?|Señala en una matriz ejemplo por característica el eje que se promedia.
+la layer normalization|U|Las secuencias pueden variar de longitud y el lote puede ser pequeño.|¿Por qué convendría no depender del tamaño del lote?|Compárala con batch normalization cuando el lote tiene un ejemplo.
+la convolución|D|Un filtro pequeño recorre la imagen y usa los mismos pesos en cada posición.|¿Qué operación combina el filtro con cada región?|Aplica un filtro de 2x2 a una imagen de 3x3.
+la convolución|U|Un borde puede aparecer en cualquier lugar de una imagen.|¿Qué ahorras si usas el mismo detector en todas las posiciones?|Compara los parámetros de un filtro de 3x3 con los de una capa densa.
+el pooling|D|Resume cada región de un mapa con un solo valor.|¿Qué conservarías de una región si te interesa la señal más fuerte?|Aplica max pooling de 2x2 a una matriz de 4x4.
+el pooling|U|Reducir el tamaño espacial abarata las capas siguientes.|¿Qué información de posición se pierde al resumir?|Piensa si lo usarías igual en clasificación y en segmentación.
+el padding|D|El filtro no puede centrarse en los bordes sin salirse de la imagen.|¿Qué podrías agregar alrededor para resolverlo?|Calcula la salida de una entrada de 5x5 con un filtro de 3x3 y padding 1.
+el padding|U|Sin él, cada convolución con filtro de 3x3 reduce el mapa.|¿Qué tamaño queda después de varias capas?|Sigue el tamaño de una entrada de 7x7 durante tres capas sin padding.
+el stride|D|Indica cuántas posiciones avanza el filtro cada vez.|¿Habrá más o menos salidas si el filtro avanza de dos en dos?|Cuenta las posiciones de un filtro de 3 sobre una entrada de 7 con stride 2.
+el stride|U|Es una forma de reducir resolución dentro de la propia convolución.|¿En qué se diferencia de usar una capa de pooling?|Compara la salida con stride 1 y stride 2 para la misma entrada.
+la conexión residual|D|La entrada de un bloque se suma a su salida.|¿Qué tendría que aprender el bloque si lo ideal fuera no cambiar nada?|Escribe y = F(x) + x y analiza el caso F(x) = 0.
+la conexión residual|U|En redes profundas, el gradiente atraviesa muchas capas.|¿Qué término aporta la suma de x al derivar y = F(x) + x?|Deriva esa expresión respecto a x.
+la red recurrente|D|Procesa una secuencia paso a paso y conserva un estado.|¿De qué dos cosas depende el estado en cada paso?|Dibuja la red desplegada para tres palabras.
+la red recurrente|U|El orden cambia el significado de una frase.|¿Cómo llega información de la primera palabra hasta la última?|Sigue ese recorrido en una frase de cuatro palabras.
+la LSTM|D|Usa compuertas que deciden qué información pasa.|¿Qué tres decisiones tomarías sobre una memoria: guardar, borrar o qué más?|Asocia cada compuerta con una de esas decisiones.
+la LSTM|U|Una red recurrente simple suele olvidar lo que vio hace muchos pasos.|¿Qué camino permitiría conservar información con pocos cambios?|Localiza el estado de celda en un diagrama.
+el gradiente que se desvanece|D|Multiplicar muchas veces un número menor que uno da un resultado pequeño.|¿Qué pasa con las primeras capas si su gradiente casi es cero?|Calcula 0.25 elevado a 10.
+el gradiente que se desvanece|U|La arquitectura y la activación influyen en ese producto.|¿Qué cambios evitarían multiplicar tantos números pequeños?|Escribe cómo ayudan ReLU y las conexiones residuales.
+el mecanismo de atención|D|Cada elemento puede dar más peso a unos elementos que a otros.|¿Cómo medirías si una consulta se parece a una clave?|Calcula el producto punto de una consulta con dos claves.
+el mecanismo de atención|U|Comprimir una frase larga en un solo vector pierde detalles.|¿Qué ganarías si pudieras consultar todas las palabras?|Elige una palabra ambigua y señala las que aclaran su sentido.
+el transformer|D|Procesa los elementos de una secuencia en paralelo mediante atención.|¿Qué información se pierde si no se indica el orden?|Dibuja un bloque con atención, red densa y conexiones residuales.
+el transformer|U|Una red recurrente debe esperar el paso anterior durante el entrenamiento.|¿Qué ventaja tiene poder calcular todas las posiciones a la vez?|Compara cuántos pasos secuenciales necesita cada arquitectura.
+la codificación posicional|D|La atención por sí sola no sabe qué palabra va primero.|¿Qué dato agregarías a cada embedding para distinguir el orden?|Compara "el perro muerde al hombre" con la frase invertida.
+la codificación posicional|U|Dos frases con las mismas palabras pueden significar cosas distintas.|¿Qué vería el modelo si ambas frases fueran solo un conjunto?|Investiga una variante fija y una aprendida.
+el embedding|D|Representa un elemento discreto con un vector de números.|¿Qué esperarías de los vectores de dos palabras parecidas?|Propón vectores de dos dimensiones para rey, reina y mesa.
+el embedding|U|Un vector one-hot no refleja parecido entre palabras.|¿Cuánto vale el producto punto de dos vectores one-hot distintos?|Compáralo con el de dos vectores densos similares.
+el transfer learning|D|Lo aprendido en una tarea puede servir como punto de partida en otra.|¿Qué capas de una red de imágenes detectan rasgos más generales?|Elige qué capas congelarías en un clasificador nuevo.
+el transfer learning|U|A veces hay pocos datos para la tarea que te interesa.|¿Qué ahorras si no empiezas con pesos aleatorios?|Plantea un caso con 500 imágenes y un modelo preentrenado.
+la técnica LoRA|D|En lugar de cambiar una matriz completa, aprende un ajuste con dos matrices pequeñas.|¿Cuántos parámetros tienen dos matrices de 1000x8 y 8x1000?|Compáralos con los de una matriz de 1000x1000.
+la técnica LoRA|U|Ajustar todos los pesos de un modelo exige mucha memoria.|¿Qué pesos puedes dejar congelados?|Piensa cómo guardar varios ajustes para un mismo modelo base.
+la cuantización|D|Representa los pesos con menos bits.|¿Cuántos bytes ocupa un peso de 16 bits y cuántos uno de 4 bits?|Calcula el peso de 3 mil millones de parámetros en ambos casos.
+la cuantización|U|La memoria de la GPU limita el modelo que puedes cargar.|¿Qué podrías perder al redondear los pesos?|Compara la calidad de respuesta antes y después con las mismas preguntas.
+el autoencoder|D|Intenta reconstruir su entrada después de comprimirla.|¿Qué debe conservar la parte más estrecha de la red?|Dibuja el codificador, el espacio latente y el decodificador.
+el autoencoder|U|Un modelo entrenado con datos normales reconstruye mal lo inusual.|¿Cómo usarías el error de reconstrucción para detectar anomalías?|Define un umbral para un caso sencillo.
+el early stopping|D|Más épocas no siempre producen un mejor modelo.|¿Qué pérdida vigilarías para decidir cuándo parar?|Marca el mejor momento en una curva de validación.
+el early stopping|U|La pérdida de validación puede subir una vez por azar.|¿Cuántas épocas sin mejora esperarías antes de detenerte?|Explica qué ocurre con una paciencia muy corta y una muy larga.
+el aumento de datos|D|Una imagen un poco girada suele conservar su etiqueta.|¿Qué transformaciones no cambian lo que se debe predecir?|Escribe tres transformaciones válidas para fotos de gatos.
+el aumento de datos|U|Una transformación útil en una tarea puede dañar otra.|¿Qué pasa si volteas la imagen de un 6 para que parezca un 9?|Haz una lista de transformaciones seguras para dígitos.
