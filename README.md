@@ -1,5 +1,7 @@
 # Tutor de estudio local con vLLM
 
+![Interfaz del tutor: respuesta con cita a la página de los apuntes, quiz interactivo y ajustes del modelo](docs/captura.png)
+
 Astro + React (:4321) -> FastAPI con agente propio (:8080) -> vLLM en Docker (:8000). Sin Streamlit, Ollama ni servicios externos.
 
 ## Encender
